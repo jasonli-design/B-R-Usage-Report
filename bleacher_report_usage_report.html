@@ -1,0 +1,284 @@
+
+<style>
+.rpt { padding: 1.5rem 0; font-family: var(--font-sans); }
+.rpt h1 { font-size: 22px; font-weight: 500; margin: 0 0 4px; color: var(--color-text-primary); }
+.sub { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 1.5rem; }
+.sec { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin: 2rem 0 12px; border-top: 0.5px solid var(--color-border-tertiary); padding-top: 1.25rem; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.mc { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 12px; }
+.mc-lbl { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.mc-val { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.mc-val.g { color: #1D9E75; }
+.mc-val.a { color: #BA7517; }
+.mc-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; font-size: 12px; color: var(--color-text-secondary); }
+.legend span { display: flex; align-items: center; gap: 5px; }
+.ld { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.chart-h300 { position: relative; width: 100%; height: 300px; margin-bottom: 1rem; }
+.chart-h220 { position: relative; width: 100%; height: 220px; margin-bottom: 1rem; }
+.chart-h240 { position: relative; width: 100%; height: 240px; margin-bottom: 1rem; }
+.insight { background: #FAEEDA; border-radius: var(--border-radius-md); padding: 12px 14px; margin-bottom: 1.5rem; font-size: 13px; color: #633806; line-height: 1.6; }
+.insight strong { font-weight: 500; }
+.cmp { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.cmp-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; }
+.cmp-lbl { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; }
+.cmp-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.cmp-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.pill { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 20px; margin-top: 6px; }
+.pill-g { background: #EAF3DE; color: #3B6D11; }
+.pill-b { background: #E6F1FB; color: #0C447C; }
+.pill-a { background: #FAEEDA; color: #633806; }
+.dow-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 8px; margin-bottom: 1.5rem; }
+.dow-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 6px; text-align: center; }
+.dow-card.we { background: rgba(186,117,23,0.07); border: 0.5px solid rgba(186,117,23,0.25); }
+.dow-name { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 4px; }
+.dow-val { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.dow-d { font-size: 11px; margin-top: 3px; }
+.dg { color: #1D9E75; } .dr { color: #E24B4A; } .dn { color: var(--color-text-secondary); }
+.hm-row { display: grid; grid-template-columns: 52px repeat(7, minmax(0,1fr)); gap: 3px; margin-bottom: 3px; align-items: center; }
+.hm-lbl { font-size: 10px; color: var(--color-text-secondary); text-align: right; padding-right: 6px; }
+.hm-hdr { font-size: 10px; font-weight: 500; color: var(--color-text-secondary); text-align: center; }
+.hm-cell { height: 26px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 500; }
+.note { font-size: 11px; color: var(--color-text-secondary); margin-top: 6px; margin-bottom: 1rem; }
+.pending-badge { display: inline-flex; align-items: center; gap: 5px; background: #FAEEDA; color: #633806; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+@media(max-width:500px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp{grid-template-columns:1fr}.dow-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+
+<div class="rpt">
+
+<h1>Bleacher Report — usage report</h1>
+<p class="sub">Jan 1 – Apr 6, 2026 &nbsp;·&nbsp; <span class="pending-badge">&#9679; Optimization status: unconfirmed</span></p>
+
+<div class="metrics" id="metrics"></div>
+
+<div id="insightBox"></div>
+
+<div class="sec">Daily usage overview</div>
+<div class="legend">
+  <span><span class="ld" style="background:#888780"></span>Jan – Feb (baseline)</span>
+  <span><span class="ld" style="background:#BA7517"></span>Mar – Apr (recent)</span>
+  <span><span class="ld" style="background:#378ADD;width:2px;height:12px;border-radius:0"></span>7-day rolling avg</span>
+</div>
+<div class="chart-h300"><canvas id="mainChart"></canvas></div>
+
+<div class="sec">Period-over-period comparison</div>
+<div class="cmp" id="cmp"></div>
+
+<div class="sec">Weekly average trend</div>
+<div class="chart-h220"><canvas id="weeklyChart"></canvas></div>
+
+<div class="sec">Day-of-week analysis</div>
+<div class="legend">
+  <span><span class="ld" style="background:#888780"></span>Jan–Feb avg</span>
+  <span><span class="ld" style="background:#BA7517"></span>Mar–Apr avg</span>
+  <span><span class="ld" style="background:rgba(186,117,23,0.15);border:0.5px solid rgba(186,117,23,0.35)"></span>Weekend days</span>
+</div>
+<div class="chart-h300"><canvas id="dowChart"></canvas></div>
+<div class="dow-grid" id="dowCards"></div>
+
+<div class="sec">Weekday vs. weekend split</div>
+<div class="legend">
+  <span><span class="ld" style="background:#888780"></span>Jan–Feb</span>
+  <span><span class="ld" style="background:#BA7517"></span>Mar–Apr</span>
+</div>
+<div class="chart-h240"><canvas id="wdweChart"></canvas></div>
+
+<div class="sec">Usage heatmap by week</div>
+<div id="heatmap"></div>
+<p class="note">Cell shading = relative intensity within the full dataset. Weekend columns are amber-tinted. Mar onwards shown in amber.</p>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const raw = [
+  ["1/1/2026",2783773],["1/2/2026",2151310],["1/3/2026",4020044],["1/4/2026",4905514],["1/5/2026",3839098],["1/6/2026",1697138],["1/7/2026",2335375],
+  ["1/8/2026",4481517],["1/9/2026",5158198],["1/10/2026",5989491],["1/11/2026",11156675],["1/12/2026",8725523],["1/13/2026",7509345],["1/14/2026",4993552],
+  ["1/15/2026",4912168],["1/16/2026",4522753],["1/17/2026",6616187],["1/18/2026",13892322],["1/19/2026",11146250],["1/20/2026",7644938],["1/21/2026",5135180],
+  ["1/22/2026",3802934],["1/23/2026",5974111],["1/24/2026",2484579],["1/25/2026",10002141],["1/26/2026",16348472],["1/27/2026",10688470],["1/28/2026",16784538],
+  ["1/29/2026",14667095],["1/30/2026",8033454],["1/31/2026",11362395],
+  ["2/1/2026",3220826],["2/2/2026",10526867],["2/3/2026",11547252],["2/4/2026",16097051],["2/5/2026",21013767],["2/6/2026",14353458],["2/7/2026",8107215],
+  ["2/8/2026",14475347],["2/9/2026",14124215],["2/10/2026",13453243],["2/11/2026",10487562],["2/12/2026",13686962],["2/13/2026",9409944],["2/14/2026",8534814],
+  ["2/15/2026",6956142],["2/16/2026",10613059],["2/17/2026",9502078],["2/18/2026",10687532],["2/19/2026",10379780],["2/20/2026",11911494],["2/21/2026",10975330],
+  ["2/22/2026",9081833],["2/23/2026",11286775],["2/24/2026",10968125],["2/25/2026",12197864],["2/26/2026",11675690],["2/27/2026",12384414],["2/28/2026",11179167],
+  ["3/1/2026",7753743],["3/2/2026",8296689],["3/3/2026",9708156],["3/4/2026",12569891],["3/5/2026",15255856],["3/6/2026",16124901],["3/7/2026",10512368],
+  ["3/8/2026",10947209],["3/9/2026",19431124],["3/10/2026",17822625],["3/11/2026",21934309],["3/12/2026",17225221],["3/13/2026",18551210],["3/14/2026",13296249],
+  ["3/15/2026",10535194],["3/16/2026",14049930],["3/17/2026",16878434],["3/18/2026",13890804],["3/19/2026",17444130],["3/20/2026",13393030],["3/21/2026",12708406],
+  ["3/22/2026",5649394],["3/23/2026",10364360],["3/24/2026",8410225],["3/25/2026",11705119],["3/26/2026",16525079],["3/27/2026",12452422],["3/28/2026",12856200],
+  ["3/29/2026",14044645],["3/30/2026",10857474],["3/31/2026",13412295],
+  ["4/1/2026",14026399],["4/2/2026",12521283],["4/3/2026",10887747],["4/4/2026",8278233],["4/5/2026",5634683],["4/6/2026",9635488]
+];
+
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const isWE = i => i === 0 || i === 6;
+const avg = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+
+function getDow(ds) {
+  const [m,d,y] = ds.split('/').map(Number);
+  return new Date(y,m-1,d).getDay();
+}
+function fmt(n) {
+  if (!n && n!==0) return '—';
+  if (n>=1e9) return (n/1e9).toFixed(1)+'B';
+  if (n>=1e6) return (n/1e6).toFixed(1)+'M';
+  return (n/1e3).toFixed(0)+'K';
+}
+
+const vals = raw.map(d=>d[1]);
+const labels = raw.map(d=>{ const [m,day]=d[0].split('/'); return `${parseInt(m)}/${parseInt(day)}`; });
+
+const janFeb = raw.filter(([ds])=>{ const m=parseInt(ds.split('/')[0]); return m<=2; });
+const marApr = raw.filter(([ds])=>{ const m=parseInt(ds.split('/')[0]); return m>=3; });
+const janFebVals = janFeb.map(d=>d[1]);
+const marAprVals = marApr.map(d=>d[1]);
+const avgJanFeb = avg(janFebVals);
+const avgMarApr = avg(marAprVals);
+const change = (avgMarApr - avgJanFeb) / avgJanFeb * 100;
+const total = vals.reduce((a,b)=>a+b,0);
+
+const MAR_IDX = raw.findIndex(([ds])=>parseInt(ds.split('/')[0])===3);
+
+const rolling7 = raw.map((_,i)=>{
+  if(i<6) return null;
+  return avg(raw.slice(i-6,i+1).map(d=>d[1]));
+});
+
+document.getElementById('metrics').innerHTML = [
+  ['Total usage (YTD)', fmt(total), 'Jan 1 – Apr 6', ''],
+  ['Daily avg (Jan–Feb)', fmt(avgJanFeb), '59 days', ''],
+  ['Daily avg (Mar–Apr)', fmt(avgMarApr), '37 days', change<-5?'g':'a'],
+  ['Period change', (change>=0?'+':'')+change.toFixed(1)+'%', 'Mar–Apr vs Jan–Feb', change<-5?'g':'a']
+].map(([l,v,s,c])=>`<div class="mc"><div class="mc-lbl">${l}</div><div class="mc-val ${c}">${v}</div><div class="mc-sub">${s}</div></div>`).join('');
+
+const trendDir = change < -10 ? 'down significantly' : change < -3 ? 'slightly down' : change > 10 ? 'up significantly' : change > 3 ? 'slightly up' : 'relatively flat';
+const optStatus = change < -10
+  ? 'The data shows a meaningful downward trend in Mar–Apr vs Jan–Feb, which could indicate an optimization is live — but it requires confirmation.'
+  : change > 5
+  ? 'Usage has actually increased in Mar–Apr vs Jan–Feb. There is no evidence of an optimization being active yet.'
+  : 'Usage is broadly flat across both periods. No clear optimization signal is detectable in the data yet.';
+
+document.getElementById('insightBox').innerHTML = `<div class="insight"><strong>Optimization signal:</strong> Mar–Apr daily average is ${(change>=0?'+':'')+change.toFixed(1)}% vs Jan–Feb baseline (${fmt(avgJanFeb)} → ${fmt(avgMarApr)}). ${optStatus}</div>`;
+
+document.getElementById('cmp').innerHTML = `
+  <div class="cmp-card"><div class="cmp-lbl">Jan–Feb avg daily</div><div class="cmp-val">${fmt(avgJanFeb)}</div><div class="cmp-sub">Jan 1 – Feb 28 · ${janFebVals.length} days</div><div class="pill pill-b">baseline</div></div>
+  <div class="cmp-card"><div class="cmp-lbl">Mar–Apr avg daily</div><div class="cmp-val">${fmt(avgMarApr)}</div><div class="cmp-sub">Mar 1 – Apr 6 · ${marAprVals.length} days</div><div class="pill ${change<-3?'pill-g':'pill-a'}">${change>=0?'↑':'↓'} ${Math.abs(change).toFixed(1)}% vs baseline</div></div>
+  <div class="cmp-card"><div class="cmp-lbl">Peak day</div><div class="cmp-val">${fmt(Math.max(...vals))}</div><div class="cmp-sub">${raw[vals.indexOf(Math.max(...vals))][0]}</div><div class="pill pill-a">all-time high</div></div>
+`;
+
+const barColors = labels.map((_,i)=> i >= MAR_IDX ? 'rgba(186,117,23,0.7)' : 'rgba(136,135,128,0.5)');
+
+new Chart(document.getElementById('mainChart'),{
+  type:'bar',
+  data:{
+    labels,
+    datasets:[
+      { data:vals, backgroundColor:barColors, borderWidth:0, borderRadius:2, order:2 },
+      { data:rolling7, type:'line', borderColor:'#378ADD', borderWidth:1.5, pointRadius:0, fill:false, tension:0.3, order:1, spanGaps:true }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>ctx.datasetIndex===0?fmt(ctx.raw):(ctx.raw?'7d avg: '+fmt(ctx.raw):null) }, filter:i=>i.raw!==null } },
+    scales:{
+      x:{ ticks:{maxTicksLimit:12,font:{size:10},color:'#888780',maxRotation:0}, grid:{display:false} },
+      y:{ ticks:{callback:v=>fmt(v),font:{size:10},color:'#888780'}, grid:{color:'rgba(136,135,128,0.15)'} }
+    }
+  },
+  plugins:[{
+    id:'marLine',
+    afterDraw(chart){
+      const ctx2=chart.ctx, meta=chart.getDatasetMeta(0);
+      if(!meta.data[MAR_IDX]) return;
+      const prev=MAR_IDX>0?meta.data[MAR_IDX-1].x:meta.data[MAR_IDX].x;
+      const x=meta.data[MAR_IDX].x-(meta.data[MAR_IDX].x-prev)/2;
+      ctx2.save();
+      ctx2.beginPath(); ctx2.moveTo(x,chart.chartArea.top); ctx2.lineTo(x,chart.chartArea.bottom);
+      ctx2.strokeStyle='#BA7517'; ctx2.lineWidth=1.2; ctx2.setLineDash([4,3]); ctx2.stroke();
+      ctx2.setLineDash([]); ctx2.fillStyle='#BA7517'; ctx2.font='10px sans-serif';
+      ctx2.fillText('Mar 1',x+4,chart.chartArea.top+13);
+      ctx2.restore();
+    }
+  }]
+});
+
+const weeks=[]; let wk=[];
+raw.forEach(([ds,v],i)=>{ wk.push([ds,v]); if(wk.length===7||i===raw.length-1){weeks.push(wk);wk=[];} });
+const wkAvgs=weeks.map(w=>avg(w.map(d=>d[1])));
+const wkColors=weeks.map(w=>{ const m=parseInt(w[0][0].split('/')[0]); return m>=3?'rgba(186,117,23,0.75)':'rgba(136,135,128,0.55)'; });
+
+new Chart(document.getElementById('weeklyChart'),{
+  type:'bar',
+  data:{ labels:weeks.map((_,i)=>'Wk '+(i+1)), datasets:[{ data:wkAvgs, backgroundColor:wkColors, borderRadius:3, borderWidth:0 }] },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>fmt(ctx.raw)+' avg/day'}}}, scales:{ x:{ticks:{font:{size:10},color:'#888780'},grid:{display:false}}, y:{ticks:{callback:v=>fmt(v),font:{size:10},color:'#888780'},grid:{color:'rgba(136,135,128,0.15)'}} } }
+});
+
+function groupDow(arr){
+  const b=Array.from({length:7},()=>[]);
+  arr.forEach(([ds,v])=>b[getDow(ds)].push(v));
+  return b.map(x=>x.length?avg(x):null);
+}
+const jfDoW=groupDow(janFeb);
+const maDoW=groupDow(marApr);
+
+new Chart(document.getElementById('dowChart'),{
+  type:'bar',
+  data:{
+    labels:DAYS,
+    datasets:[
+      { label:'Jan–Feb', data:jfDoW, backgroundColor:DAYS.map((_,i)=>isWE(i)?'rgba(136,135,128,0.75)':'rgba(136,135,128,0.45)'), borderRadius:3, borderWidth:0 },
+      { label:'Mar–Apr', data:maDoW, backgroundColor:DAYS.map((_,i)=>isWE(i)?'rgba(186,117,23,0.85)':'rgba(186,117,23,0.5)'), borderRadius:3, borderWidth:0 }
+    ]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>(ctx.dataset.label||'')+': '+fmt(ctx.raw)}}}, scales:{ x:{ticks:{font:{size:11},color:'#888780'},grid:{display:false}}, y:{ticks:{callback:v=>fmt(v),font:{size:10},color:'#888780'},grid:{color:'rgba(136,135,128,0.15)'}} } }
+});
+
+document.getElementById('dowCards').innerHTML=DAYS.map((d,i)=>{
+  const p=jfDoW[i], q=maDoW[i];
+  const delta=(p&&q)?(q-p)/p*100:null;
+  const we=isWE(i);
+  return `<div class="dow-card ${we?'we':''}">
+    <div class="dow-name">${d}${we?' ·':''}</div>
+    <div class="dow-val">${fmt(q||p)}</div>
+    ${delta!==null?`<div class="dow-d ${delta<-3?'dg':delta>3?'dr':'dn'}">${delta<0?'↓':'↑'}${Math.abs(delta).toFixed(0)}%</div>`:`<div class="dow-d dn">—</div>`}
+  </div>`;
+}).join('');
+
+const jfWd=janFeb.filter(([ds])=>!isWE(getDow(ds))).map(d=>d[1]);
+const jfWeD=janFeb.filter(([ds])=>isWE(getDow(ds))).map(d=>d[1]);
+const maWd=marApr.filter(([ds])=>!isWE(getDow(ds))).map(d=>d[1]);
+const maWeD=marApr.filter(([ds])=>isWE(getDow(ds))).map(d=>d[1]);
+
+new Chart(document.getElementById('wdweChart'),{
+  type:'bar',
+  data:{ labels:['Weekday avg','Weekend avg'], datasets:[
+    { label:'Jan–Feb', data:[avg(jfWd),avg(jfWeD)], backgroundColor:['rgba(136,135,128,0.5)','rgba(136,135,128,0.8)'], borderRadius:4, borderWidth:0 },
+    { label:'Mar–Apr', data:[avg(maWd),avg(maWeD)], backgroundColor:['rgba(186,117,23,0.55)','rgba(186,117,23,0.85)'], borderRadius:4, borderWidth:0 }
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+fmt(ctx.raw)}}}, scales:{ x:{ticks:{font:{size:11},color:'#888780'},grid:{display:false}}, y:{ticks:{callback:v=>fmt(v),font:{size:10},color:'#888780'},grid:{color:'rgba(136,135,128,0.15)'}} } }
+});
+
+const minV=Math.min(...vals), maxV=Math.max(...vals);
+function cellBg(v,we,isRecent){
+  const t=(v-minV)/(maxV-minV);
+  const base=isRecent?(we?[186,117,23]:[136,100,30]):(we?[136,135,128]:[136,135,128]);
+  const light=we?(isRecent?[250,238,218]:[235,234,232]):[238,237,235];
+  return `rgb(${Math.round(light[0]+t*(base[0]-light[0]))},${Math.round(light[1]+t*(base[1]-light[1]))},${Math.round(light[2]+t*(base[2]-light[2]))})`;
+}
+function cellTxt(v){return (v-minV)/(maxV-minV)>0.6?'#fff':'#555';}
+
+let hm=`<div class="hm-row">${['','Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="hm-lbl hm-hdr" style="text-align:center;padding:0">${d}</div>`).join('')}</div>`;
+raw.forEach(([ds],i)=>{
+  if(i%7===0){
+    const chunk=raw.slice(i,i+7);
+    const isRecent=parseInt(chunk[0][0].split('/')[0])>=3;
+    const cells=Array.from({length:7},(_,dow)=>{
+      const found=chunk.find(([d])=>getDow(d)===dow);
+      if(!found) return `<div class="hm-cell" style="background:var(--color-background-secondary)"></div>`;
+      const we=isWE(dow);
+      return `<div class="hm-cell" style="background:${cellBg(found[1],we,isRecent)};color:${cellTxt(found[1])}">${fmt(found[1])}</div>`;
+    });
+    hm+=`<div class="hm-row"><div class="hm-lbl">Wk ${Math.floor(i/7)+1}</div>${cells.join('')}</div>`;
+  }
+});
+document.getElementById('heatmap').innerHTML=hm;
+</script>
